@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>術後加速康復 ERAS 營養照護</title>
+<script>
+  (function () {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 768;
+    if (vw <= 900 && vw < vh * 1.15) {
+      document.documentElement.classList.add('mobile-mode');
+    }
+  })();
+</script>
+<style>
+  :root {
+    /* 溫潤莫蘭迪色系：奶油白、橄欖苔綠、暖沙金、陶土紅、深炭灰 */
+    --bg-outer: #2A2D2A;
+    --bg-canvas: #F5F2EB;
+    --bg-card: #FDFBF7;
+    --bg-soft: #E9E4D8;
+    --sage: #6B7D65;
+    --sage-dark: #4F5E4A;
+    --sage-light: #DFE5DC;
+    --gold: #C2A478;
+    --gold-dark: #8A6D43;
+    --gold-light: #EFE6D5;
+    --terra: #B87668;
+    --terra-dark: #8C4E41;
+    --terra-light: #F0DFDB;
+    --text-main: #2F342E;
+    --text-sub: #5E645C;
+    --text-muted: #8A8F87;
+    --border: #DCD5C7;
+    --shadow: 0 18px 45px rgba(47, 52, 46, 0.08);
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-outer);
+    font-family: var(--font-sans);
+    color: var(--text-main);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* 桌機 / 橫向：固定 1920x1080 (16:9) 等比縮放舞台 */
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-outer);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  #stage {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1920px;
+    height: 1080px;
+    min-width: 1920px;
+    min-height: 1080px;
+    flex: 0 0 1920px;
+    flex-shrink: 0;
+    background: var(--bg-canvas);
+    overflow: hidden;
+    transform: translate(-50%, -50%) scale(1);
+    transform-origin: center center;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+    will-change: transform;
+  }
+
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.48;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 680px; height: 680px; background: var(--sage-light); top: -180px; right: -120px; }
+  .orb-2 { width: 560px; height: 560px; background: var(--gold-light); bottom: -160px; left: -120px; }
+
+  #progress-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 8px;
+    width: 12.5%;
+    background: linear-gradient(90deg, var(--sage), var(--gold));
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 30;
+  }
+
+  /* 投影片容器 */
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 66px 96px 114px 96px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(22px);
+    transition: opacity 0.4s ease, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 1;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    z-index: 10;
+  }
+
+  /* 共用頁首 */
+  .slide-header {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 30px;
+    position: relative;
+    z-index: 2;
+  }
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 26px;
+    flex-wrap: wrap;
+  }
+  .slide-title {
+    font-size: 68px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    color: var(--sage-dark);
+    line-height: 1.08;
+  }
+  .slide-subtitle {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--gold-dark);
+    letter-spacing: 0.03em;
+    padding-left: 22px;
+    border-left: 5px solid var(--gold);
+  }
+  .core-takeaway {
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.45;
+    background: rgba(253, 251, 247, 0.88);
+    border-left: 8px solid var(--sage);
+    padding: 16px 26px;
+    border-radius: 0 18px 18px 0;
+    box-shadow: 0 6px 20px rgba(47, 52, 46, 0.04);
+  }
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+    min-height: 0;
+  }
+
+  /* 底部導覽列 */
+  #footer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 92px;
+    padding: 0 96px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 40;
+    pointer-events: none;
+  }
+  .brand-tag {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    pointer-events: auto;
+  }
+  .nav-btn {
+    touch-action: manipulation;
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 26px;
+    font-weight: 700;
+    padding: 12px 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(47, 52, 46, 0.06);
+    white-space: nowrap;
+  }
+  .nav-btn:hover:not(:disabled) {
+    background: var(--sage);
+    color: #fff;
+    border-color: var(--sage);
+    transform: translateY(-2px);
+  }
+  .nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .page-indicator {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--sage-dark);
+    letter-spacing: 0.08em;
+    min-width: 130px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* 進場與漂浮動畫 */
+  .anim-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide.active .anim-up { opacity: 1; transform: translateY(0); }
+  .slide.active .delay-1 { transition-delay: 0.1s; }
+  .slide.active .delay-2 { transition-delay: 0.2s; }
+
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
+
+  /* 共用元件 */
+  .tab-group {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    touch-action: manipulation;
+    font-family: var(--font-sans);
+    font-size: 26px;
+    font-weight: 700;
+    padding: 13px 30px;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.22s ease;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: var(--sage); color: var(--sage-dark); }
+  .tab-btn.active {
+    background: var(--sage);
+    color: #fff;
+    border-color: var(--sage);
+    box-shadow: 0 10px 24px rgba(107, 125, 101, 0.26);
+  }
+  .tab-btn.terra.active {
+    background: var(--terra);
+    border-color: var(--terra);
+    box-shadow: 0 10px 24px rgba(184, 118, 104, 0.26);
+  }
+  .tab-btn.gold.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
+    box-shadow: 0 10px 24px rgba(194, 164, 120, 0.3);
+  }
+
+  .card-surface {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 30px;
+    padding: 36px;
+    box-shadow: var(--shadow);
+  }
+
+  .detail-banner {
+    background: var(--sage-dark);
+    color: #fff;
+    padding: 24px 36px;
+    border-radius: 22px;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.48;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .banner-hint { opacity: 0.78; font-size: 22px; white-space: nowrap; }
+  .mobile-hint { display: none; }
+
+  /* 滑桿共用 */
+  input[type="range"].morandi-range {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--sage-light);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+  input[type="range"].morandi-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 5px solid #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+  }
+  input[type="range"].morandi-range.gold::-webkit-slider-thumb { background: var(--gold); }
+
+  /* ================= SLIDE 1: 封面 ================= */
+  .cover-wrap {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 56px;
+    align-items: center;
+    height: 100%;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: var(--sage);
+    color: #fff;
+    font-size: 25px;
+    font-weight: 700;
+    padding: 10px 26px;
+    border-radius: 999px;
+    letter-spacing: 0.06em;
+    margin-bottom: 24px;
+  }
+  .cover-main-title {
+    font-size: 104px;
+    font-weight: 900;
+    color: var(--sage-dark);
+    line-height: 1.12;
+    letter-spacing: 0.04em;
+    margin-bottom: 18px;
+  }
+  .cover-sub {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--gold-dark);
+    margin-bottom: 28px;
+  }
+  .cover-takeaway { margin-bottom: 30px; }
+  .cover-meta {
+    font-size: 26px;
+    color: var(--text-sub);
+    line-height: 1.65;
+    border-top: 2px solid var(--border);
+    padding-top: 22px;
+  }
+  .cover-visual {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 36px;
+    padding: 44px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+  .stage-pill {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 24px 28px;
+    border-radius: 22px;
+    background: var(--bg-canvas);
+    border-left: 10px solid var(--sage);
+  }
+  .stage-pill.p2 { border-left-color: var(--gold); }
+  .stage-pill.p3 { border-left-color: var(--terra); }
+  .stage-num {
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--sage-dark);
+    min-width: 62px;
+    white-space: nowrap;
+  }
+  .stage-pill.p2 .stage-num { color: var(--gold-dark); }
+  .stage-pill.p3 .stage-num { color: var(--terra-dark); }
+  .stage-text h4 { font-size: 31px; font-weight: 800; margin-bottom: 4px; }
+  .stage-text p { font-size: 24px; color: var(--text-sub); }
+
+  /* ================= SLIDE 2: 術前篩檢 ================= */
+  .screen-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 34px;
+    align-items: stretch;
+  }
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .check-item {
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 24px;
+    padding: 24px 28px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-align: left;
+    font-family: var(--font-sans);
+    width: 100%;
+  }
+  .check-item:hover { border-color: var(--sage); }
+  .check-item.checked {
+    background: #fff;
+    border-color: var(--terra);
+    box-shadow: var(--shadow);
+  }
+  .check-box {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 3px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff;
+    background: #fff;
+    transition: all 0.2s ease;
+  }
+  .check-item.checked .check-box {
+    background: var(--terra);
+    border-color: var(--terra);
+  }
+  .check-copy strong {
+    display: block;
+    font-size: 31px;
+    font-weight: 900;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+  .check-copy span {
+    font-size: 24px;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+  .screen-right {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .risk-status-card {
+    background: #fff;
+    border: 3px solid var(--sage);
+    border-radius: 28px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .risk-status-card.alert { border-color: var(--terra); }
+  .risk-badge-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .risk-pill {
+    font-size: 24px;
+    font-weight: 800;
+    padding: 6px 20px;
+    border-radius: 999px;
+    background: var(--sage-light);
+    color: var(--sage-dark);
+  }
+  .risk-status-card.alert .risk-pill {
+    background: var(--terra-light);
+    color: var(--terra-dark);
+  }
+  .risk-count {
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--sage-dark);
+    white-space: nowrap;
+  }
+  .risk-status-card.alert .risk-count { color: var(--terra-dark); }
+  .risk-msg { font-size: 25px; color: var(--text-main); line-height: 1.48; }
+
+  .bmi-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    padding: 26px 32px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .bmi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .bmi-title { font-size: 26px; font-weight: 800; color: var(--sage-dark); }
+  .bmi-val { font-size: 42px; font-weight: 900; color: var(--sage-dark); white-space: nowrap; }
+  .bmi-val.low { color: var(--terra-dark); }
+  .bmi-row-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .bmi-slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+  .bmi-hint {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-sub);
+    background: var(--bg-canvas);
+    padding: 10px 16px;
+    border-radius: 14px;
+    text-align: center;
+  }
+  .bmi-hint.low { background: var(--terra-light); color: var(--terra-dark); }
+
+  /* ================= SLIDE 3: 營養建議 ================= */
+  .advise-top {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+    margin-bottom: 24px;
+  }
+  .advise-kpi {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 26px;
+    padding: 24px 34px;
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    box-shadow: var(--shadow);
+  }
+  .advise-kpi-num {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--sage-dark);
+    white-space: nowrap;
+  }
+  .advise-kpi.gold .advise-kpi-num { color: var(--gold-dark); }
+  .advise-kpi-text strong { display: block; font-size: 29px; font-weight: 900; margin-bottom: 4px; }
+  .advise-kpi-text span { font-size: 24px; color: var(--text-sub); line-height: 1.4; }
+
+  .formula-dual {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: stretch;
+  }
+  .formula-choice {
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 30px;
+    padding: 36px 40px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .formula-choice.active {
+    background: #fff;
+    border-color: var(--sage);
+    box-shadow: var(--shadow);
+    transform: translateY(-6px);
+  }
+  .formula-choice.immuno.active { border-color: var(--gold); }
+  .formula-tag {
+    align-self: flex-start;
+    font-size: 23px;
+    font-weight: 800;
+    padding: 7px 20px;
+    border-radius: 999px;
+    background: var(--sage-light);
+    color: var(--sage-dark);
+  }
+  .formula-choice.immuno .formula-tag { background: var(--gold-light); color: var(--gold-dark); }
+  .formula-choice h3 { font-size: 40px; font-weight: 900; color: var(--text-main); }
+  .formula-choice p { font-size: 26px; color: var(--text-sub); line-height: 1.5; }
+  .nutrient-chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .nutrient-chip {
+    background: var(--gold-light);
+    border-radius: 18px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .nutrient-chip strong {
+    display: block;
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold-dark);
+    margin-bottom: 4px;
+  }
+  .nutrient-chip span { font-size: 20px; font-weight: 700; color: var(--text-sub); }
+
+  /* ================= SLIDE 4: 術前碳水 ================= */
+  .carb-layout {
+    display: grid;
+    grid-template-columns: 0.78fr 1.22fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .carb-hero-orb {
+    background: linear-gradient(155deg, var(--sage) 0%, var(--sage-dark) 100%);
+    color: #fff;
+    border-radius: 36px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: 0 24px 55px rgba(79, 94, 74, 0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .carb-hero-kicker {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    opacity: 0.9;
+  }
+  .carb-hero-num {
+    font-size: 132px;
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .carb-hero-unit {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--gold-light);
+  }
+  .carb-hero-alt {
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.14);
+    padding: 14px 22px;
+    border-radius: 18px;
+    line-height: 1.45;
+  }
+  .benefit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .benefit-card {
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 28px;
+    padding: 36px 32px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .benefit-card.active {
+    background: #fff;
+    border-color: var(--gold);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+  }
+  .benefit-num { font-size: 24px; font-weight: 800; color: var(--gold-dark); letter-spacing: 0.08em; }
+  .benefit-title { font-size: 38px; font-weight: 900; color: var(--sage-dark); line-height: 1.2; }
+  .benefit-desc { font-size: 25px; color: var(--text-sub); line-height: 1.45; }
+
+  /* ================= SLIDE 5: 飲用時程 (互動試算 + 產品圖) ================= */
+  .sched-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .sched-controls .tab-group { margin-bottom: 0; }
+  .sched-layout {
+    display: grid;
+    grid-template-columns: 1.32fr 0.68fr;
+    gap: 30px;
+    align-items: stretch;
+  }
+  .timeline-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .time-card {
+    background: #fff;
+    border: 3px solid var(--border);
+    border-left: 14px solid var(--sage);
+    border-radius: 26px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: all 0.25s ease;
+  }
+  .time-card.day-of { border-left-color: var(--gold); }
+  .time-card.diabetic { border-left-color: var(--terra); }
+  .time-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .time-label { font-size: 34px; font-weight: 900; color: var(--text-main); }
+  .time-window {
+    font-size: 24px;
+    font-weight: 800;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    white-space: nowrap;
+  }
+  .time-card.day-of .time-window { background: var(--gold-light); color: var(--gold-dark); }
+  .time-card.diabetic .time-window { background: var(--terra-light); color: var(--terra-dark); }
+  .time-recipe { font-size: 30px; font-weight: 800; color: var(--sage-dark); line-height: 1.38; }
+  .time-card.day-of .time-recipe { color: var(--gold-dark); }
+  .time-card.diabetic .time-recipe { color: var(--terra-dark); }
+  .vol-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .vol-track {
+    height: 28px;
+    background: var(--bg-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .vol-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--sage);
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+  }
+  .vol-fill.w100 { width: 100%; }
+  .vol-fill.w50 { width: 50%; background: var(--gold); }
+  .vol-fill.w-water { width: 35%; background: var(--terra); }
+  .vol-num {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+  .time-note { font-size: 23px; font-weight: 700; color: var(--text-sub); }
+  .sched-note-bar {
+    background: var(--gold-light);
+    color: var(--gold-dark);
+    font-size: 23px;
+    font-weight: 800;
+    padding: 16px 24px;
+    border-radius: 18px;
+    line-height: 1.45;
+  }
+
+  .ref-media-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    padding: 24px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .ref-media-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--sage-dark);
+    text-align: center;
+  }
+  .ref-img-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    flex: 1;
+    align-items: stretch;
+  }
+  .ref-img-box {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ref-img-box img {
+    max-width: 100%;
+    height: 235px;
+    object-fit: contain;
+  }
+  .ref-img-cap {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-sub);
+    text-align: center;
+  }
+
+  /* ================= SLIDE 6: 早期進食 ================= */
+  .early-hero-row {
+    display: grid;
+    grid-template-columns: 0.72fr 1.28fr;
+    gap: 36px;
+    align-items: stretch;
+  }
+  .early-statement {
+    background: var(--sage-dark);
+    color: #fff;
+    border-radius: 34px;
+    padding: 46px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    box-shadow: 0 22px 50px rgba(79, 94, 74, 0.24);
+  }
+  .early-kicker {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--gold-light);
+  }
+  .early-big {
+    font-size: 64px;
+    font-weight: 900;
+    line-height: 1.18;
+  }
+  .early-sub { font-size: 26px; line-height: 1.55; opacity: 0.92; }
+  .early-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  .early-card {
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 28px;
+    padding: 36px 32px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .early-card.active {
+    background: #fff;
+    border-color: var(--sage);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow);
+  }
+  .early-idx { font-size: 23px; font-weight: 800; color: var(--gold-dark); }
+  .early-title { font-size: 38px; font-weight: 900; color: var(--sage-dark); }
+  .early-desc { font-size: 25px; color: var(--text-sub); line-height: 1.48; }
+
+  /* ================= SLIDE 7: 漸進復食 ================= */
+  .step-detail-card {
+    background: #fff;
+    border: 3px solid var(--sage);
+    border-radius: 30px;
+    padding: 40px 48px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    margin-bottom: 28px;
+  }
+  .step-detail-card h3 { font-size: 46px; font-weight: 900; color: var(--sage-dark); margin-bottom: 12px; }
+  .step-detail-card p { font-size: 29px; color: var(--text-main); line-height: 1.55; }
+  .step-food-box {
+    min-width: 300px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+    padding: 26px 28px;
+    border-radius: 24px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.48;
+  }
+  .stair-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    align-items: end;
+  }
+  .stair-btn {
+    touch-action: manipulation;
+    font-family: var(--font-sans);
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 26px;
+    padding: 26px 20px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text-main);
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+  .stair-btn.s1 { min-height: 148px; }
+  .stair-btn.s2 { min-height: 184px; }
+  .stair-btn.s3 { min-height: 220px; }
+  .stair-btn.s4 { min-height: 256px; }
+  .stair-btn.active {
+    background: var(--sage);
+    border-color: var(--sage);
+    color: #fff;
+    box-shadow: var(--shadow);
+    transform: translateY(-6px);
+  }
+  .stair-num { font-size: 22px; font-weight: 800; opacity: 0.78; letter-spacing: 0.08em; }
+  .stair-name { font-size: 32px; font-weight: 900; line-height: 1.25; }
+
+  /* ================= SLIDE 8: 改善腹脹 (+病床活動插圖 X18) ================= */
+  .bloat-layout {
+    display: grid;
+    grid-template-columns: 1.24fr 0.76fr;
+    gap: 36px;
+    align-items: stretch;
+  }
+  .bloat-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+  }
+  .action-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    flex: 1;
+  }
+  .action-card {
+    background: var(--bg-card);
+    border: 3px solid var(--border);
+    border-radius: 28px;
+    padding: 36px 26px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  .action-card.active {
+    background: #fff;
+    border-color: var(--sage);
+    transform: translateY(-8px);
+    box-shadow: var(--shadow);
+  }
+  .action-num {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--sage-light);
+    color: var(--sage-dark);
+    font-size: 34px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .action-card.active .action-num {
+    background: var(--sage);
+    color: #fff;
+  }
+  .action-title { font-size: 36px; font-weight: 900; color: var(--text-main); }
+  .action-desc { font-size: 24px; color: var(--text-sub); line-height: 1.48; }
+  .bed-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 32px;
+    padding: 34px 30px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+  }
+  .bed-card img {
+    max-width: 100%;
+    max-height: 310px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .bed-cap {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--sage-dark);
+    background: var(--sage-light);
+    padding: 12px 24px;
+    border-radius: 999px;
+  }
+  .bed-sub { font-size: 23px; color: var(--text-sub); line-height: 1.45; }
+
+  /* =====================================================================
+     手機直式與窄螢幕直立平板專屬 RWD 模式 (html.mobile-mode)
+     ===================================================================== */
+  @keyframes mobileSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  html.mobile-mode,
+  html.mobile-mode body {
+    background: var(--bg-canvas);
+    overflow: hidden;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+  html.mobile-mode #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    background: var(--bg-canvas);
+    padding: 0;
+    overflow: hidden;
+  }
+  html.mobile-mode #stage {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex: none;
+    transform: none !important;
+    box-shadow: none;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    will-change: auto;
+  }
+  html.mobile-mode .bg-orb { filter: blur(55px); opacity: 0.42; }
+  html.mobile-mode .orb-1 { width: 250px; height: 250px; top: -80px; right: -70px; }
+  html.mobile-mode .orb-2 { width: 210px; height: 210px; bottom: 20px; left: -70px; }
+
+  html.mobile-mode #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 4px;
+    z-index: 70;
+  }
+  html.mobile-mode .slide {
+    display: none;
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(86px + env(safe-area-inset-bottom)) 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+  html.mobile-mode .slide.active {
+    display: flex;
+    flex-direction: column;
+    animation: mobileSlideIn 0.25s ease;
+  }
+  html.mobile-mode .anim-up { opacity: 1; transform: none; transition: none; }
+  html.mobile-mode .float-slow { animation: none; }
+
+  html.mobile-mode .slide-header { gap: 9px; margin-bottom: 14px; flex-shrink: 0; }
+  html.mobile-mode .title-row { align-items: center; gap: 6px 12px; }
+  html.mobile-mode .slide-title { font-size: 29px; letter-spacing: 0.03em; }
+  html.mobile-mode .slide-subtitle {
+    font-size: 13.5px;
+    padding-left: 10px;
+    border-left-width: 3px;
+    line-height: 1.35;
+  }
+  html.mobile-mode .core-takeaway {
+    font-size: 15px;
+    line-height: 1.5;
+    padding: 11px 14px;
+    border-left-width: 4px;
+    border-radius: 0 12px 12px 0;
+  }
+  html.mobile-mode .slide-body {
+    flex: 1 0 auto;
+    justify-content: flex-start;
+    padding-bottom: 12px;
+  }
+
+  /* 底部固定半透明毛玻璃導覽列 */
+  html.mobile-mode #footer-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: auto;
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom)) 14px;
+    background: rgba(245, 242, 235, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    gap: 10px;
+    z-index: 60;
+    pointer-events: auto;
+  }
+  html.mobile-mode .brand-tag { display: none; }
+  html.mobile-mode .nav-controls { flex: 1; gap: 10px; }
+  html.mobile-mode .nav-btn {
+    flex: 1;
+    font-size: 15px;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-width: 1.5px;
+  }
+  html.mobile-mode .nav-btn:hover:not(:disabled) { transform: none; }
+  html.mobile-mode .page-indicator { font-size: 14.5px; min-width: 58px; letter-spacing: 0.03em; flex-shrink: 0; }
+
+  html.mobile-mode .desktop-hint { display: none; }
+  html.mobile-mode .mobile-hint { display: inline; }
+  html.mobile-mode .tab-group { gap: 8px; margin-bottom: 12px; }
+  html.mobile-mode .tab-btn { font-size: 13.5px; padding: 8px 13px; min-height: 44px; border-width: 1.5px; }
+  html.mobile-mode .card-surface { padding: 16px; border-radius: 18px; border-width: 1.5px; }
+  html.mobile-mode .detail-banner {
+    padding: 14px 16px;
+    border-radius: 16px;
+    font-size: 14.5px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  html.mobile-mode .banner-hint { font-size: 12px; }
+  html.mobile-mode input[type="range"].morandi-range { height: 10px; }
+  html.mobile-mode input[type="range"].morandi-range::-webkit-slider-thumb { width: 30px; height: 30px; border-width: 4px; }
+
+  /* Mobile: Slide 1 */
+  html.mobile-mode .cover-wrap { grid-template-columns: 1fr; gap: 16px; height: auto; }
+  html.mobile-mode .cover-badge { font-size: 12px; padding: 6px 14px; margin-bottom: 10px; }
+  html.mobile-mode .cover-main-title { font-size: 40px; margin-bottom: 6px; }
+  html.mobile-mode .cover-sub { font-size: 20px; margin-bottom: 12px; }
+  html.mobile-mode .cover-takeaway { margin-bottom: 12px; }
+  html.mobile-mode .cover-meta { font-size: 13px; padding-top: 12px; border-top-width: 1px; }
+  html.mobile-mode .cover-visual { padding: 14px; border-radius: 18px; gap: 10px; border-width: 1.5px; }
+  html.mobile-mode .stage-pill { padding: 12px 14px; gap: 12px; border-radius: 14px; border-left-width: 6px; }
+  html.mobile-mode .stage-num { font-size: 24px; min-width: 34px; }
+  html.mobile-mode .stage-text h4 { font-size: 16.5px; margin-bottom: 2px; }
+  html.mobile-mode .stage-text p { font-size: 13px; }
+
+  /* Mobile: Slide 2 (結果卡移至勾選清單上方) */
+  html.mobile-mode .screen-layout { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .screen-right { order: -1; gap: 10px; }
+  html.mobile-mode .risk-status-card { padding: 16px; border-radius: 18px; border-width: 2px; gap: 6px; }
+  html.mobile-mode .risk-pill { font-size: 13px; padding: 5px 12px; }
+  html.mobile-mode .risk-count { font-size: clamp(22px, 6vw, 28px); }
+  html.mobile-mode .risk-msg { font-size: 14.5px; }
+  html.mobile-mode .check-list { gap: 10px; }
+  html.mobile-mode .check-item { padding: 14px; border-radius: 16px; border-width: 2px; gap: 12px; min-height: 54px; }
+  html.mobile-mode .check-box { width: 30px; height: 30px; border-radius: 8px; border-width: 2px; font-size: 18px; }
+  html.mobile-mode .check-copy strong { font-size: 16px; margin-bottom: 2px; }
+  html.mobile-mode .check-copy span { font-size: 13px; }
+  html.mobile-mode .bmi-card { padding: 14px; border-radius: 18px; border-width: 1.5px; gap: 10px; }
+  html.mobile-mode .bmi-title { font-size: 14.5px; }
+  html.mobile-mode .bmi-val { font-size: clamp(20px, 5.8vw, 26px); }
+  html.mobile-mode .bmi-row-grid { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .bmi-slider-label { font-size: 13.5px; }
+  html.mobile-mode .bmi-hint { font-size: 12.5px; padding: 8px 10px; border-radius: 10px; }
+
+  /* Mobile: Slide 3 */
+  html.mobile-mode .advise-top { grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+  html.mobile-mode .advise-kpi { padding: 14px 16px; border-radius: 18px; gap: 14px; border-width: 1.5px; }
+  html.mobile-mode .advise-kpi-num { font-size: clamp(24px, 6.8vw, 32px); }
+  html.mobile-mode .advise-kpi-text strong { font-size: 16px; }
+  html.mobile-mode .advise-kpi-text span { font-size: 13px; }
+  html.mobile-mode .formula-dual { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .formula-choice { padding: 16px; border-radius: 18px; border-width: 2px; gap: 10px; }
+  html.mobile-mode .formula-choice.active { transform: none; }
+  html.mobile-mode .formula-tag { font-size: 12px; padding: 5px 12px; }
+  html.mobile-mode .formula-choice h3 { font-size: 21px; }
+  html.mobile-mode .formula-choice p { font-size: 14.5px; }
+  html.mobile-mode .nutrient-chips { gap: 8px; }
+  html.mobile-mode .nutrient-chip { padding: 10px 6px; border-radius: 12px; }
+  html.mobile-mode .nutrient-chip strong { font-size: 14px; margin-bottom: 2px; }
+  html.mobile-mode .nutrient-chip span { font-size: 11px; }
+
+  /* Mobile: Slide 4 */
+  html.mobile-mode .carb-layout { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .carb-hero-orb { padding: 22px 18px; border-radius: 22px; gap: 8px; }
+  html.mobile-mode .carb-hero-kicker { font-size: 13.5px; }
+  html.mobile-mode .carb-hero-num { font-size: clamp(54px, 16vw, 72px); }
+  html.mobile-mode .carb-hero-unit { font-size: 17px; }
+  html.mobile-mode .carb-hero-alt { font-size: 13.5px; padding: 9px 14px; border-radius: 12px; }
+  html.mobile-mode .benefit-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  html.mobile-mode .benefit-card { padding: 16px 12px; border-radius: 18px; border-width: 2px; gap: 6px; }
+  html.mobile-mode .benefit-card.active { transform: none; }
+  html.mobile-mode .benefit-num { font-size: 11.5px; }
+  html.mobile-mode .benefit-title { font-size: 17px; }
+  html.mobile-mode .benefit-desc { font-size: 12.5px; }
+
+  /* Mobile: Slide 5 */
+  html.mobile-mode .sched-controls { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 12px; }
+  html.mobile-mode .sched-layout { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .timeline-stack { gap: 10px; }
+  html.mobile-mode .time-card { padding: 14px 16px; border-left-width: 7px; border-radius: 18px; gap: 8px; border-width: 2px; }
+  html.mobile-mode .time-label { font-size: 19px; }
+  html.mobile-mode .time-window { font-size: 12.5px; padding: 4px 10px; }
+  html.mobile-mode .time-recipe { font-size: 15px; }
+  html.mobile-mode .vol-row { gap: 10px; }
+  html.mobile-mode .vol-track { height: 16px; }
+  html.mobile-mode .vol-num { font-size: 13.5px; }
+  html.mobile-mode .time-note { font-size: 12.5px; }
+  html.mobile-mode .sched-note-bar { font-size: 13px; padding: 11px 14px; border-radius: 12px; }
+  html.mobile-mode .ref-media-card { padding: 14px; border-radius: 18px; gap: 10px; border-width: 1.5px; }
+  html.mobile-mode .ref-media-title { font-size: 14.5px; }
+  html.mobile-mode .ref-img-box { padding: 10px 8px; border-radius: 14px; gap: 6px; }
+  html.mobile-mode .ref-img-box img { height: 118px; }
+  html.mobile-mode .ref-img-cap { font-size: 12px; }
+
+  /* Mobile: Slide 6 */
+  html.mobile-mode .early-hero-row { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .early-statement { padding: 20px 18px; border-radius: 20px; gap: 8px; }
+  html.mobile-mode .early-kicker { font-size: 12.5px; }
+  html.mobile-mode .early-big { font-size: 28px; }
+  html.mobile-mode .early-sub { font-size: 14px; }
+  html.mobile-mode .early-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  html.mobile-mode .early-card { padding: 16px 12px; border-radius: 18px; border-width: 2px; gap: 6px; }
+  html.mobile-mode .early-card.active { transform: none; }
+  html.mobile-mode .early-idx { font-size: 11.5px; }
+  html.mobile-mode .early-title { font-size: 17px; }
+  html.mobile-mode .early-desc { font-size: 12.5px; }
+
+  /* Mobile: Slide 7 (說明卡放按鈕上方) */
+  html.mobile-mode .step-detail-card {
+    order: -1;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    border-radius: 18px;
+    border-width: 2px;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  html.mobile-mode .step-detail-card h3 { font-size: 20px; margin-bottom: 6px; }
+  html.mobile-mode .step-detail-card p { font-size: 14.5px; }
+  html.mobile-mode .step-food-box { min-width: 0; padding: 12px; border-radius: 14px; font-size: 14px; }
+  html.mobile-mode .stair-row { grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
+  html.mobile-mode .stair-btn.s1,
+  html.mobile-mode .stair-btn.s2,
+  html.mobile-mode .stair-btn.s3,
+  html.mobile-mode .stair-btn.s4 { min-height: 76px; padding: 14px 10px; border-radius: 16px; border-width: 2px; gap: 4px; }
+  html.mobile-mode .stair-btn.active { transform: none; }
+  html.mobile-mode .stair-num { font-size: 11px; }
+  html.mobile-mode .stair-name { font-size: 15.5px; }
+
+  /* Mobile: Slide 8 */
+  html.mobile-mode .bloat-layout { grid-template-columns: 1fr; gap: 12px; }
+  html.mobile-mode .bloat-left { gap: 12px; }
+  html.mobile-mode .action-cards { grid-template-columns: 1fr; gap: 10px; }
+  html.mobile-mode .action-card {
+    padding: 14px 16px;
+    border-radius: 18px;
+    border-width: 2px;
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    align-items: center;
+    text-align: left;
+    gap: 2px 12px;
+  }
+  html.mobile-mode .action-card.active { transform: none; }
+  html.mobile-mode .action-num { grid-column: 1; grid-row: 1 / 3; width: 48px; height: 48px; font-size: 20px; margin: 0; }
+  html.mobile-mode .action-title { grid-column: 2; grid-row: 1; font-size: 18px; }
+  html.mobile-mode .action-desc { grid-column: 2; grid-row: 2; font-size: 13.5px; }
+  html.mobile-mode .bed-card { padding: 16px; border-radius: 18px; border-width: 1.5px; gap: 10px; }
+  html.mobile-mode .bed-card img { max-height: 170px; }
+  html.mobile-mode .bed-cap { font-size: 14px; padding: 7px 14px; }
+  html.mobile-mode .bed-sub { font-size: 13px; }
+
+  /* 平板直式 (600px–900px) */
+  @media (min-width: 600px) {
+    html.mobile-mode .slide { padding: calc(26px + env(safe-area-inset-top)) 30px calc(94px + env(safe-area-inset-bottom)) 30px; }
+    html.mobile-mode .slide-title { font-size: 38px; }
+    html.mobile-mode .slide-subtitle { font-size: 16.5px; }
+    html.mobile-mode .core-takeaway { font-size: 17.5px; }
+    html.mobile-mode .advise-top { grid-template-columns: 1fr 1fr; gap: 14px; }
+    html.mobile-mode .formula-dual { grid-template-columns: 1fr 1fr; gap: 14px; }
+    html.mobile-mode .bmi-row-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    html.mobile-mode .action-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    html.mobile-mode .action-card { display: flex; text-align: center; flex-direction: column; gap: 8px; }
+    html.mobile-mode .action-num { margin: 0 auto; }
+    html.mobile-mode .nav-btn { flex: 0 1 180px; }
+    html.mobile-mode .nav-controls { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div id="progress-bar"></div>
+
+    <!-- ================= SLIDE 1: 加速康復 ================= -->
+    <section class="slide active" data-slide="1">
+      <div class="slide-body">
+        <div class="cover-wrap">
+          <div class="anim-up">
+            <span class="cover-badge">ERAS 術後加速康復｜病友衛教互動簡報</span>
+            <h1 class="cover-main-title">術後加速康復</h1>
+            <div class="cover-sub">ERAS 營養照護全攻略</div>
+            <p class="core-takeaway cover-takeaway">
+              從術前營養儲備、手術前碳水補充到術後早期漸進進食，減少肌肉流失並加速體力恢復。
+            </p>
+            <div class="cover-meta">
+              三大照護階段：術前自我評估 → 前一天與當天碳水補充 → 術後復原期進食<br>
+              <span class="desktop-hint">操作提示：空白鍵、方向鍵、點擊畫面或下方按鈕換頁</span>
+              <span class="mobile-hint">操作提示：左右滑動螢幕或點擊下方按鈕換頁</span>
+            </div>
+          </div>
+          <div class="cover-visual anim-up delay-1 float-slow">
+            <div class="stage-pill">
+              <div class="stage-num">01</div>
+              <div class="stage-text">
+                <h4>術前自我營養照護</h4>
+                <p>簡易風險篩檢・少量多餐・配方選擇</p>
+              </div>
+            </div>
+            <div class="stage-pill p2">
+              <div class="stage-num">02</div>
+              <div class="stage-text">
+                <h4>前一天及當天照護</h4>
+                <p>50g 碳水配方・稀釋舒跑・糖友須知</p>
+              </div>
+            </div>
+            <div class="stage-pill p3">
+              <div class="stage-num">03</div>
+              <div class="stage-text">
+                <h4>術後復原期照護</h4>
+                <p>早期進食・漸進軟質飲食・改善腹脹</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 2: 術前篩檢 ================= -->
+    <section class="slide" data-slide="2">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">術前篩檢</h2>
+          <div class="slide-subtitle">01 術前自我營養照護｜簡易營養評估</div>
+        </div>
+        <p class="core-takeaway">符合 BMI 偏低、近一週食量減半或三個月無故瘦 ≥ 5% 任一項，即應提早增加進食或補充營養品。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="screen-layout">
+          <div class="check-list">
+            <button class="check-item" type="button" onclick="toggleRisk(0, this, event)">
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-copy">
+                <strong>身體質量指數（BMI）&lt; 18.5 kg/m²</strong>
+                <span>可用右側小工具輸入身高體重快速確認是否偏低。</span>
+              </span>
+            </button>
+            <button class="check-item" type="button" onclick="toggleRisk(1, this, event)">
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-copy">
+                <strong>最近 1 星期進食量有減少</strong>
+                <span>例如：每餐只吃得下平時的一半或更少。</span>
+              </span>
+            </button>
+            <button class="check-item" type="button" onclick="toggleRisk(2, this, event)">
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-copy">
+                <strong>最近 3 個月內體重無故減輕 ≥ 5%</strong>
+                <span>非刻意減重卻出現明顯體重下降，是術前營養風險指標。</span>
+              </span>
+            </button>
+          </div>
+          <div class="screen-right">
+            <div class="risk-status-card" id="risk-status-card">
+              <div class="risk-badge-line">
+                <span class="risk-pill" id="risk-pill">自我檢核中</span>
+                <span class="risk-count" id="risk-count">0 / 3 項</span>
+              </div>
+              <p class="risk-msg" id="risk-msg">請點選符合自身狀況的項目，系統將即時顯示術前營養行動提醒。</p>
+            </div>
+            <div class="bmi-card">
+              <div class="bmi-head">
+                <span class="bmi-title">BMI 快速試算</span>
+                <span class="bmi-val" id="bmi-out">22.0</span>
+              </div>
+              <div class="bmi-row-grid">
+                <div>
+                  <div class="bmi-slider-label">
+                    <span>身高</span>
+                    <span id="bmi-h-val">165 cm</span>
+                  </div>
+                  <input class="morandi-range" type="range" id="bmi-h" min="140" max="195" value="165" oninput="calcBmi()" />
+                </div>
+                <div>
+                  <div class="bmi-slider-label">
+                    <span>體重</span>
+                    <span id="bmi-w-val">60 kg</span>
+                  </div>
+                  <input class="morandi-range gold" type="range" id="bmi-w" min="35" max="110" value="60" oninput="calcBmi()" />
+                </div>
+              </div>
+              <div class="bmi-hint" id="bmi-hint">目前 BMI ≥ 18.5，未達偏低門檻</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 3: 營養建議 ================= -->
+    <section class="slide" data-slide="3">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">營養建議</h2>
+          <div class="slide-subtitle">01 術前自我營養照護｜少量多餐與配方選擇</div>
+        </div>
+        <p class="core-takeaway">飲食採少量多餐避免體重流失，術前已有營養不良者可選用含三大關鍵成分的免疫營養配方持續 5–7 天。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="advise-top">
+          <div class="advise-kpi">
+            <div class="advise-kpi-num">少量多餐</div>
+            <div class="advise-kpi-text">
+              <strong>避免體重流失</strong>
+              <span>符合任一風險指標時，應增加進食量或盡早補充營養品。</span>
+            </div>
+          </div>
+          <div class="advise-kpi gold">
+            <div class="advise-kpi-num">5–7 天</div>
+            <div class="advise-kpi-text">
+              <strong>免疫營養補充建議期</strong>
+              <span>針對術前已有營養不良者，幫助增強免疫力迎接手術。</span>
+            </div>
+          </div>
+        </div>
+        <div class="formula-dual">
+          <div class="formula-choice active" onclick="selectFormula(this, event)">
+            <span class="formula-tag">一般風險補強</span>
+            <h3>均衡配方</h3>
+            <p>當最近進食量減少、體重略有下滑或符合簡易評估任一項時，可盡早搭配均衡配方補足熱量與蛋白質。</p>
+          </div>
+          <div class="formula-choice immuno" onclick="selectFormula(this, event)">
+            <span class="formula-tag">術前已營養不良</span>
+            <h3>免疫營養配方</h3>
+            <p>可持續補充 5–7 天以增強免疫力，配方含有下列三大關鍵營養素：</p>
+            <div class="nutrient-chips">
+              <div class="nutrient-chip">
+                <strong>麩醯胺酸</strong>
+                <span>Glutamine</span>
+              </div>
+              <div class="nutrient-chip">
+                <strong>精胺酸</strong>
+                <span>Arginine</span>
+              </div>
+              <div class="nutrient-chip">
+                <strong>Omega-3</strong>
+                <span>脂肪酸</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 4: 術前碳水 ================= -->
+    <section class="slide" data-slide="4">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">術前碳水</h2>
+          <div class="slide-subtitle">02 手術前一天與當天｜為何不用餓整晚？</div>
+        </div>
+        <p class="core-takeaway">術前補充 50g 低滲透壓碳水專用配方或 1:1 稀釋舒跑水，可縮短禁食並降低胰島素阻抗與焦慮。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="carb-layout">
+          <div class="carb-hero-orb anim-up">
+            <span class="carb-hero-kicker">PRE-OP CARBOHYDRATE</span>
+            <div class="carb-hero-num">50 g</div>
+            <div class="carb-hero-unit">碳水化合物低滲透壓配方</div>
+            <div class="carb-hero-alt">
+              或採 1:1 稀釋舒跑水<br>（200 ml 舒跑 ＋ 200 ml 水）
+            </div>
+          </div>
+          <div class="benefit-grid anim-up delay-1">
+            <div class="benefit-card active" onclick="selectBenefit(this, event)">
+              <span class="benefit-num">BENEFIT 01</span>
+              <div class="benefit-title">縮短禁食時間</div>
+              <p class="benefit-desc">不再需要長時間空腹等待手術，身體負擔更小。</p>
+            </div>
+            <div class="benefit-card" onclick="selectBenefit(this, event)">
+              <span class="benefit-num">BENEFIT 02</span>
+              <div class="benefit-title">減少胰島素阻抗</div>
+              <p class="benefit-desc">降低手術壓力引發的術後血糖代謝失衡。</p>
+            </div>
+            <div class="benefit-card" onclick="selectBenefit(this, event)">
+              <span class="benefit-num">BENEFIT 03</span>
+              <div class="benefit-title">減少肌肉流失</div>
+              <p class="benefit-desc">避免過度飢餓迫使身體分解寶貴肌肉組織。</p>
+            </div>
+            <div class="benefit-card" onclick="selectBenefit(this, event)">
+              <span class="benefit-num">BENEFIT 04</span>
+              <div class="benefit-title">降低口渴與焦慮</div>
+              <p class="benefit-desc">減緩術前口渴、飢餓帶來的緊張與不適感。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 5: 飲用時程 ================= -->
+    <section class="slide" data-slide="5">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">飲用時程</h2>
+          <div class="slide-subtitle">02 手術前一天與當天｜飲用份量與注意事項試算</div>
+        </div>
+        <p class="core-takeaway">一般病友前一晚 21:00–23:00 補 800 ml、術前 2–3 小時補 400 ml；糖尿病友當天喝白開水即可。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="sched-controls">
+          <div class="tab-group" id="patient-group">
+            <button class="tab-btn active" type="button" onclick="setPatient('normal', this, event)">一般病友</button>
+            <button class="tab-btn terra" type="button" onclick="setPatient('dm', this, event)">糖尿病友</button>
+          </div>
+          <div class="tab-group" id="drink-group">
+            <button class="tab-btn active" type="button" onclick="setDrink('supau', this, event)">1:1 稀釋舒跑水</button>
+            <button class="tab-btn gold" type="button" onclick="setDrink('sachet', this, event)">專用配方（袋裝）</button>
+            <button class="tab-btn gold" type="button" onclick="setDrink('bottle', this, event)">專用配方（瓶裝）</button>
+          </div>
+        </div>
+        <div class="sched-layout">
+          <div class="timeline-stack">
+            <div class="time-card" id="card-eve">
+              <div class="time-top">
+                <span class="time-label">手術前一晚</span>
+                <span class="time-window">21:00 ～ 23:00</span>
+              </div>
+              <div class="time-recipe" id="recipe-eve">1:1 稀釋舒跑水 800 ml（400 ml 舒跑 ＋ 400 ml 水）</div>
+              <div class="vol-row">
+                <div class="vol-track"><div class="vol-fill w100" id="bar-eve"></div></div>
+                <span class="vol-num" id="num-eve">800 ml 份量</span>
+              </div>
+              <div class="time-note" id="note-eve">注意事項：依醫囑指示飲用。</div>
+            </div>
+            <div class="time-card day-of" id="card-day">
+              <div class="time-top">
+                <span class="time-label">手術當天</span>
+                <span class="time-window">術前 2 ～ 3 小時</span>
+              </div>
+              <div class="time-recipe" id="recipe-day">1:1 稀釋舒跑水 400 ml（200 ml 舒跑 ＋ 200 ml 水）</div>
+              <div class="vol-row">
+                <div class="vol-track"><div class="vol-fill w50" id="bar-day"></div></div>
+                <span class="vol-num" id="num-day">400 ml 份量</span>
+              </div>
+              <div class="time-note" id="note-day">注意事項：依醫囑指示完成飲用。</div>
+            </div>
+            <div class="sched-note-bar">
+              備註：50g 碳水低滲透壓專用配方（preload 或益能康）需自費約 300–500 元。
+            </div>
+          </div>
+          <div class="ref-media-card">
+            <div class="ref-media-title">原衛教單張飲品與配方配圖</div>
+            <div class="ref-img-grid">
+              <div class="ref-img-box">
+                <img src="data:image/webp;base64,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" alt="術前飲品參考圖（藍色瓶裝）" />
+                <span class="ref-img-cap">瓶裝飲品參考</span>
+              </div>
+              <div class="ref-img-box">
+                <img src="data:image/webp;base64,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" alt="術前專用配方參考圖（綠色包裝）" />
+                <span class="ref-img-cap">專用配方參考</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 6: 早期進食 ================= -->
+    <section class="slide" data-slide="6">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">早期進食</h2>
+          <div class="slide-subtitle">03 術後復原期營養照護｜無特殊禁忌應及早進食</div>
+        </div>
+        <p class="core-takeaway">手術後在醫護評估無特殊禁忌下盡早開始進食，能促進蠕動、保護腸道屏障並減少肌肉流失。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="early-hero-row">
+          <div class="early-statement anim-up">
+            <span class="early-kicker">EARLY ORAL FEEDING</span>
+            <div class="early-big">盡早<br>開始進食</div>
+            <p class="early-sub">在醫護團隊評估下，若無特殊禁忌，及早由口進食是加速術後恢復的重要關鍵。</p>
+          </div>
+          <div class="early-grid anim-up delay-1">
+            <div class="early-card active" onclick="selectEarly(this, event)">
+              <span class="early-idx">KEY 01</span>
+              <div class="early-title">促進腸胃蠕動</div>
+              <p class="early-desc">溫和刺激消化道重新運作，加速排氣與消化回復。</p>
+            </div>
+            <div class="early-card" onclick="selectEarly(this, event)">
+              <span class="early-idx">KEY 02</span>
+              <div class="early-title">保護黏膜屏障</div>
+              <p class="early-desc">維持腸道黏膜屏障完整性，守護腸道防禦功能。</p>
+            </div>
+            <div class="early-card" onclick="selectEarly(this, event)">
+              <span class="early-idx">KEY 03</span>
+              <div class="early-title">加速體力恢復</div>
+              <p class="early-desc">即時補回手術所需能量，幫助早日恢復日常活動力。</p>
+            </div>
+            <div class="early-card" onclick="selectEarly(this, event)">
+              <span class="early-idx">KEY 04</span>
+              <div class="early-title">避免肌肉流失</div>
+              <p class="early-desc">減少長時間禁食造成身體分解蛋白質與肌肉量。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 7: 漸進復食 ================= -->
+    <section class="slide" data-slide="7">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">漸進復食</h2>
+          <div class="slide-subtitle">03 術後復原期營養照護｜軟質溫和飲食進階原則</div>
+        </div>
+        <p class="core-takeaway">遵循「水 → 清流質／流質／軟質 → 固體食物」進階原則，從低油軟嫩食材逐步恢復均衡飲食。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="step-detail-card" id="step-detail-card">
+          <div>
+            <h3>第一階：先從「水」開始測試</h3>
+            <p>依醫護評估無特殊禁忌後，先少量試飲溫開水，觀察腸胃耐受情形，無不適再往下個階段推進。</p>
+          </div>
+          <div class="step-food-box">建議重點<br>少量慢飲・確認無腹脹噁心</div>
+        </div>
+        <div class="stair-row">
+          <button class="stair-btn s1 active" type="button" onclick="selectStair(0, this, event)">
+            <span class="stair-num">STAGE 01</span>
+            <span class="stair-name">水</span>
+          </button>
+          <button class="stair-btn s2" type="button" onclick="selectStair(1, this, event)">
+            <span class="stair-num">STAGE 02</span>
+            <span class="stair-name">清流質／流質</span>
+          </button>
+          <button class="stair-btn s3" type="button" onclick="selectStair(2, this, event)">
+            <span class="stair-num">STAGE 03</span>
+            <span class="stair-name">軟質溫和</span>
+          </button>
+          <button class="stair-btn s4" type="button" onclick="selectStair(3, this, event)">
+            <span class="stair-num">STAGE 04</span>
+            <span class="stair-name">固體／均衡飲食</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SLIDE 8: 改善腹脹 ================= -->
+    <section class="slide" data-slide="8">
+      <header class="slide-header">
+        <div class="title-row">
+          <h2 class="slide-title">改善腹脹</h2>
+          <div class="slide-subtitle">03 術後復原期營養照護｜蠕動好，食慾自然進步</div>
+        </div>
+        <p class="core-takeaway">落實少量多餐、細嚼慢嚥並多下床走動促進腸胃蠕動，腹脹改善後食慾自然會跟著進步。</p>
+      </header>
+      <div class="slide-body interactive">
+        <div class="bloat-layout">
+          <div class="bloat-left">
+            <div class="action-cards">
+              <div class="action-card active" onclick="selectAction(0, this, event)">
+                <div class="action-num">01</div>
+                <div class="action-title">少量多餐</div>
+                <p class="action-desc">每次吃少一點、增加餐次，減輕腸胃一次處理的壓力。</p>
+              </div>
+              <div class="action-card" onclick="selectAction(1, this, event)">
+                <div class="action-num">02</div>
+                <div class="action-title">細嚼慢嚥</div>
+                <p class="action-desc">慢慢咀嚼減少吞入空氣，食物也更好消化吸收。</p>
+              </div>
+              <div class="action-card" onclick="selectAction(2, this, event)">
+                <div class="action-num">03</div>
+                <div class="action-title">多下床走動</div>
+                <p class="action-desc">依體力早期坐起與下床活動，有效促進腸胃蠕動。</p>
+              </div>
+            </div>
+            <div class="detail-banner" id="bloat-banner">
+              <span>✨ 實踐提醒：少量多餐讓進食更輕鬆，配合溫和低油飲食能有效減少飯後脹氣感。</span>
+              <span class="banner-hint">點擊卡片查看重點</span>
+            </div>
+          </div>
+          <div class="bed-card anim-up delay-1">
+            <img src="data:image/webp;base64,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" alt="病友坐於病床邊準備下床活動插圖" />
+            <span class="bed-cap">腹脹改善 → 食慾自然進步</span>
+            <p class="bed-sub">術後配合醫護指導逐步坐起與走動，<br>讓腸胃早日恢復節奏。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部導覽列 -->
+    <footer id="footer-bar">
+      <div class="brand-tag">ERAS 術後加速康復｜營養照護衛教簡報</div>
+      <div class="nav-controls interactive">
+        <button class="nav-btn" id="btn-prev" type="button" onclick="prevSlide(event)">← 上一頁</button>
+        <button class="nav-btn" id="btn-next" type="button" onclick="nextSlide(event)">下一頁 →</button>
+      </div>
+      <div class="page-indicator" id="page-num">01 / 08</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const totalSlides = slides.length;
+  let current = 0;
+
+  function getViewportSize() {
+    const viewport = document.getElementById('viewport');
+    const vw = window.visualViewport
+      ? window.visualViewport.width
+      : (viewport.clientWidth || document.documentElement.clientWidth || window.innerWidth);
+    const vh = window.visualViewport
+      ? window.visualViewport.height
+      : (viewport.clientHeight || document.documentElement.clientHeight || window.innerHeight);
+    return { vw, vh };
+  }
+
+  function isMobileLayout() {
+    return document.documentElement.classList.contains('mobile-mode');
+  }
+
+  function resizeStage() {
+    const stage = document.getElementById('stage');
+    const { vw, vh } = getViewportSize();
+    const useMobile = (vw <= 900 && vw < vh * 1.15);
+    document.documentElement.classList.toggle('mobile-mode', useMobile);
+    if (useMobile) {
+      stage.style.transform = 'none';
+    } else {
+      const scale = Math.min(vw / 1920, vh / 1080);
+      stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    }
+  }
+
+  function scheduleResize() {
+    resizeStage();
+    setTimeout(resizeStage, 120);
+    setTimeout(resizeStage, 320);
+  }
+  window.addEventListener('resize', scheduleResize);
+  window.addEventListener('orientationchange', scheduleResize);
+  window.addEventListener('pageshow', scheduleResize);
+  window.addEventListener('load', scheduleResize);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resizeStage);
+  }
+  document.addEventListener('DOMContentLoaded', scheduleResize);
+  scheduleResize();
+
+  function updateSlide() {
+    slides.forEach((s, i) => {
+      s.classList.toggle('active', i === current);
+      if (i === current) s.scrollTop = 0;
+    });
+    document.getElementById('page-num').textContent =
+      `${String(current + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+    document.getElementById('progress-bar').style.width = `${((current + 1) / totalSlides) * 100}%`;
+    document.getElementById('btn-prev').disabled = current === 0;
+    document.getElementById('btn-next').disabled = current === totalSlides - 1;
+  }
+
+  function nextSlide(e) {
+    if (e) e.stopPropagation();
+    if (current < totalSlides - 1) { current++; updateSlide(); }
+  }
+
+  function prevSlide(e) {
+    if (e) e.stopPropagation();
+    if (current > 0) { current--; updateSlide(); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowRight') {
+      if (e.target && e.target.closest('input, button')) return;
+      e.preventDefault();
+      nextSlide();
+    } else if (e.code === 'ArrowLeft') {
+      if (e.target && e.target.closest('input')) return;
+      e.preventDefault();
+      prevSlide();
+    }
+  });
+
+  document.getElementById('stage').addEventListener('click', (e) => {
+    if (isMobileLayout()) return;
+    if (e.target.closest('.interactive, button, input, select, a, label')) return;
+    if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+    nextSlide();
+  });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchIgnore = false;
+  document.addEventListener('touchstart', (e) => {
+    if (!e.changedTouches || !e.changedTouches.length) return;
+    touchIgnore = Boolean(e.target.closest('input, select, textarea'));
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (touchIgnore || !e.changedTouches || !e.changedTouches.length) return;
+    if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) nextSlide();
+      else prevSlide();
+    }
+  }, { passive: true });
+
+  // ================= Slide 2: 術前簡易篩檢 & BMI 試算 =================
+  const risks = [false, false, false];
+  function toggleRisk(idx, btn, e) {
+    e.stopPropagation();
+    risks[idx] = !risks[idx];
+    btn.classList.toggle('checked', risks[idx]);
+    btn.querySelector('.check-box').textContent = risks[idx] ? '✓' : '';
+    renderRiskStatus();
+  }
+  function renderRiskStatus() {
+    const count = risks.filter(Boolean).length;
+    const card = document.getElementById('risk-status-card');
+    const pill = document.getElementById('risk-pill');
+    const num = document.getElementById('risk-count');
+    const msg = document.getElementById('risk-msg');
+    num.textContent = `${count} / 3 項`;
+    if (count === 0) {
+      card.classList.remove('alert');
+      pill.textContent = '目前無勾選風險';
+      msg.textContent = '請繼續維持均衡飲食與規律追蹤；若有進食減少或體重下降再點選確認。';
+    } else {
+      card.classList.add('alert');
+      pill.textContent = '建議啟動營養補充';
+      msg.textContent = `符合 ${count} 項評估指標：請增加進食量、採少量多餐，或盡早補充營養品並諮詢醫護團隊。`;
+    }
+  }
+  function calcBmi() {
+    const h = Number(document.getElementById('bmi-h').value);
+    const w = Number(document.getElementById('bmi-w').value);
+    document.getElementById('bmi-h-val').textContent = `${h} cm`;
+    document.getElementById('bmi-w-val').textContent = `${w} kg`;
+    const bmi = w / ((h / 100) * (h / 100));
+    const out = document.getElementById('bmi-out');
+    const hint = document.getElementById('bmi-hint');
+    out.textContent = bmi.toFixed(1);
+    if (bmi < 18.5) {
+      out.classList.add('low');
+      hint.classList.add('low');
+      hint.textContent = 'BMI < 18.5 kg/m²，符合第一項術前篩檢指標！';
+    } else {
+      out.classList.remove('low');
+      hint.classList.remove('low');
+      hint.textContent = '目前 BMI ≥ 18.5，未達偏低門檻';
+    }
+  }
+  calcBmi();
+
+  // ================= Slide 3: 配方選擇 =================
+  function selectFormula(el, e) {
+    e.stopPropagation();
+    document.querySelectorAll('.formula-choice').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ================= Slide 4: 術前碳水效益 =================
+  function selectBenefit(el, e) {
+    e.stopPropagation();
+    document.querySelectorAll('.benefit-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ================= Slide 5: 飲用時程試算 =================
+  let patientType = 'normal';
+  let drinkType = 'supau';
+  const drinkPlans = {
+    supau: {
+      eve: '1:1 稀釋舒跑水 800 ml（400 ml 舒跑 ＋ 400 ml 水）',
+      eveNum: '800 ml 總量',
+      day: '1:1 稀釋舒跑水 400 ml（200 ml 舒跑 ＋ 200 ml 水）',
+      dayNum: '400 ml 總量'
+    },
+    sachet: {
+      eve: '專用配方 2 袋 ＋ 800 ml 冷水沖泡飲用',
+      eveNum: '2 袋 ＋ 800 ml',
+      day: '專用配方 1 袋 ＋ 400 ml 冷水沖泡飲用',
+      dayNum: '1 袋 ＋ 400 ml'
+    },
+    bottle: {
+      eve: '專用配方 2 瓶（即飲低滲透壓配方）',
+      eveNum: '2 瓶份量',
+      day: '專用配方 1 瓶（即飲低滲透壓配方）',
+      dayNum: '1 瓶份量'
+    }
+  };
+  function setPatient(type, btn, e) {
+    e.stopPropagation();
+    patientType = type;
+    document.querySelectorAll('#patient-group .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSchedule();
+  }
+  function setDrink(type, btn, e) {
+    e.stopPropagation();
+    drinkType = type;
+    document.querySelectorAll('#drink-group .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSchedule();
+  }
+  function renderSchedule() {
+    const plan = drinkPlans[drinkType];
+    const cardDay = document.getElementById('card-day');
+    const barEve = document.getElementById('bar-eve');
+    const barDay = document.getElementById('bar-day');
+    document.getElementById('recipe-eve').textContent = plan.eve;
+    document.getElementById('num-eve').textContent = plan.eveNum;
+    barEve.className = 'vol-fill w100';
+
+    if (patientType === 'dm') {
+      document.getElementById('note-eve').textContent = '注意事項：糖尿病友請務必依醫囑指示調整是否飲用碳水配方。';
+      cardDay.classList.add('diabetic');
+      cardDay.classList.remove('day-of');
+      document.getElementById('recipe-day').textContent = '喝白開水即可（暫停含糖與碳水飲品）';
+      barDay.className = 'vol-fill w-water';
+      document.getElementById('num-day').textContent = '白開水';
+      document.getElementById('note-day').textContent = '注意事項：糖尿病人為考量血糖穩定，手術當天喝白開水即可。';
+    } else {
+      document.getElementById('note-eve').textContent = '注意事項：依醫囑指示飲用。';
+      cardDay.classList.remove('diabetic');
+      cardDay.classList.add('day-of');
+      document.getElementById('recipe-day').textContent = plan.day;
+      barDay.className = 'vol-fill w50';
+      document.getElementById('num-day').textContent = plan.dayNum;
+      document.getElementById('note-day').textContent = '注意事項：依醫囑指示於術前 2～3 小時完成飲用。';
+    }
+  }
+  renderSchedule();
+
+  // ================= Slide 6: 早期進食 =================
+  function selectEarly(el, e) {
+    e.stopPropagation();
+    document.querySelectorAll('.early-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ================= Slide 7: 漸進復食階梯 =================
+  const stairData = [
+    {
+      title: '第一階：先從「水」開始測試',
+      desc: '在醫護評估無特殊禁忌後，先少量試飲開水，確認腸胃耐受度良好，無明顯不適再往下個階段推進。',
+      box: '進階起點<br>少量慢飲・觀察耐受'
+    },
+    {
+      title: '第二階：清流質 ／ 流質飲食',
+      desc: '腸胃適應水分後，銜接無渣或細緻好吸收的流質食物，溫和喚醒消化與腸道蠕動節奏。',
+      box: '原則重點<br>易消化・少油低刺激'
+    },
+    {
+      title: '第三階：軟質溫和飲食',
+      desc: '挑選易消化、少油且質地軟嫩的食物，如白粥、去皮魚肉、嫩瓜與嫩葉菜，減少咀嚼與腸胃負擔。',
+      box: '單張範例食物<br>白粥・去皮魚肉・嫩瓜嫩葉菜'
+    },
+    {
+      title: '第四階：固體 ／ 正常均衡飲食',
+      desc: '隨著食慾進步與腹脹改善，逐步恢復一般質地的固體食物，回到日常正常均衡飲食。',
+      box: '康復目標<br>逐步恢復正常均衡飲食'
+    }
+  ];
+  function selectStair(idx, btn, e) {
+    e.stopPropagation();
+    document.querySelectorAll('.stair-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const d = stairData[idx];
+    document.getElementById('step-detail-card').innerHTML = `
+      <div><h3>${d.title}</h3><p>${d.desc}</p></div>
+      <div class="step-food-box">${d.box}</div>
+    `;
+  }
+
+  // ================= Slide 8: 改善腹脹 =================
+  const bloatNotes = [
+    '✨ 實踐提醒：少量多餐讓進食更輕鬆，配合溫和低油飲食能有效減少飯後脹氣感。',
+    '✨ 實踐提醒：細嚼慢嚥不只幫助消化，還能避免邊吃邊吞入過多空氣造成腹脹。',
+    '✨ 實踐提醒：多下床走動能有效促進腸胃蠕動，腹脹改善後食慾自然跟著進步！'
+  ];
+  function selectAction(idx, el, e) {
+    e.stopPropagation();
+    document.querySelectorAll('.action-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('bloat-banner').firstElementChild.textContent = bloatNotes[idx];
+  }
+
+  // 初始化第一頁（停用「上一頁」按鈕）
+  updateSlide();
+</script>
+</body>
+</html>
